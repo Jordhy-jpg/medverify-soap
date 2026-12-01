@@ -91,25 +91,43 @@ os.makedirs(LOCAL_WORK_DIR, exist_ok=True)
 print("Drive output directory ready:", DRIVE_DIR)"""
     ),
     make_code_cell(
-        """# Cell 2: Install Required Packages
-import subprocess, sys
+        """# Cell 2: Install Missing Packages (Preserve Colab's Consistent Preinstalled Transformers Runtime)
+import importlib
+import subprocess
+import sys
 
-packages = [
-    "transformers>=4.44.0",
-    "datasets>=2.20.0",
-    "accelerate>=0.33.0",
-    "evaluate>=0.4.2",
-    "rouge-score>=0.1.2",
-    "bert-score>=0.3.13",
-    "scikit-learn>=1.4.0",
-    "nltk>=3.8.1",
-    "matplotlib>=3.8.0",
-    "seaborn>=0.13.0",
-    "pandas>=2.1.0",
-    "sentencepiece",
-    "protobuf",
+def _need(module_name: str, pip_spec: str):
+    try:
+        importlib.import_module(module_name)
+        return None
+    except ImportError:
+        return pip_spec
+
+# Never --upgrade transformers in-place without restarting the kernel, as overwriting
+# pre-imported transformers modules causes mismatched masking_utils/modeling_bart errors.
+missing_pkgs = [
+    spec
+    for spec in [
+        _need("transformers", "transformers>=4.44.0"),
+        _need("datasets", "datasets>=2.20.0"),
+        _need("accelerate", "accelerate>=0.33.0"),
+        _need("evaluate", "evaluate>=0.4.2"),
+        _need("rouge_score", "rouge-score>=0.1.2"),
+        _need("bert_score", "bert-score>=0.3.13"),
+        _need("sklearn", "scikit-learn>=1.4.0"),
+        _need("nltk", "nltk>=3.8.1"),
+        _need("matplotlib", "matplotlib>=3.8.0"),
+        _need("seaborn", "seaborn>=0.13.0"),
+        _need("pandas", "pandas>=2.1.0"),
+        _need("sentencepiece", "sentencepiece"),
+    ]
+    if spec is not None
 ]
-subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--upgrade"] + packages)
+if missing_pkgs:
+    print("Installing missing packages:", missing_pkgs)
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q"] + missing_pkgs)
+else:
+    print("All required packages already available — preserving preinstalled Colab runtime.")
 
 import nltk
 nltk.download("punkt", quiet=True)
