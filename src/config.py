@@ -19,7 +19,7 @@ FIGURES_DIR = DOCS_DIR / "figures"
 
 DATASET_NAME = "omi-health/medical-dialogue-to-soap-summary"
 MAX_INPUT_LENGTH = 1024
-MAX_TARGET_LENGTH = 448
+MAX_TARGET_LENGTH = 576
 
 DEFAULT_NLI_MODEL = "FacebookAI/roberta-large-mnli"
 FAST_NLI_MODEL = "cross-encoder/nli-deberta-v3-small"
@@ -38,22 +38,31 @@ DECODING_PRESETS: Dict[str, Dict[str, Any]] = {
         "num_beams": 4,
         "do_sample": False,
         "length_penalty": 1.0,
-        "no_repeat_ngram_size": 3,
+        "no_repeat_ngram_size": 4,
         "early_stopping": True,
     },
     "beam_faithful": {
         "label": "Beam Search (Faithful, beams=6)",
         "num_beams": 6,
         "do_sample": False,
-        "length_penalty": 0.85,
-        "no_repeat_ngram_size": 3,
+        "length_penalty": 0.9,
+        "no_repeat_ngram_size": 4,
+        "early_stopping": True,
+    },
+    "beam_nli_rerank": {
+        "label": "NLI-Guided Beam Reranking (Closed-Loop)",
+        "num_beams": 6,
+        "num_candidates": 4,
+        "do_sample": False,
+        "length_penalty": 1.0,
+        "no_repeat_ngram_size": 4,
         "early_stopping": True,
     },
     "greedy": {
         "label": "Greedy Decoding",
         "num_beams": 1,
         "do_sample": False,
-        "no_repeat_ngram_size": 3,
+        "no_repeat_ngram_size": 4,
     },
     "top_p": {
         "label": "Top-p Sampling",
@@ -61,7 +70,7 @@ DECODING_PRESETS: Dict[str, Dict[str, Any]] = {
         "do_sample": True,
         "top_p": 0.9,
         "temperature": 0.7,
-        "no_repeat_ngram_size": 3,
+        "no_repeat_ngram_size": 4,
     },
 }
 

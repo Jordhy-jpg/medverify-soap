@@ -83,7 +83,11 @@ class Seq2SeqSummarizer:
         self.model_name = model_name_or_path
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.tokenizer = AutoTokenizer.from_pretrained(model_name_or_path)
-        self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name_or_path)
+        try:
+            self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name_or_path, dtype=torch.float32)
+        except TypeError:
+            self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name_or_path, torch_dtype=torch.float32)
+        self.model = self.model.float()
         self.model.to(self.device)
         self.model.eval()
 
@@ -97,10 +101,17 @@ class Seq2SeqSummarizer:
         top_p: float,
         temperature: float,
         no_repeat_ngram_size: int,
+        num_return_sequences: int = 1,
+        return_dict_in_generate: bool = False,
+        output_scores: bool = False,
     ):
         from transformers import GenerationConfig
 
         base_cfg = self.model.generation_config
+        forced_bos = getattr(base_cfg, "forced_bos_token_id", None)
+        if forced_bos is None and getattr(self.model.config, "model_type", "") == "bart":
+            forced_bos = 0
+
         gen_kwargs: Dict[str, Any] = {
             "bos_token_id": (
                 base_cfg.bos_token_id
@@ -122,7 +133,8 @@ class Seq2SeqSummarizer:
                 if base_cfg.decoder_start_token_id is not None
                 else (self.tokenizer.eos_token_id if self.tokenizer.eos_token_id is not None else 2)
             ),
-            "forced_bos_token_id": getattr(base_cfg, "forced_bos_token_id", None),
+            "forced_bos_token_id": forced_bos,
+            "max_length": None,
             "max_new_tokens": int(max_new_tokens),
             "min_new_tokens": int(min(min_new_tokens, max(10, max_new_tokens - 10))),
             "no_repeat_ngram_size": int(no_repeat_ngram_size),
@@ -140,15 +152,22 @@ class Seq2SeqSummarizer:
                 }
             )
         else:
-            # beam_search or beam_faithful
+            # beam_search, beam_faithful, or beam_nli_rerank
+            eff_beams = max(2, int(num_beams), int(num_return_sequences))
             gen_kwargs.update(
                 {
-                    "num_beams": max(2, int(num_beams)),
+                    "num_beams": eff_beams,
+                    "num_return_sequences": int(num_return_sequences),
                     "do_sample": False,
                     "length_penalty": float(length_penalty),
                     "early_stopping": True,
                 }
             )
+
+        if return_dict_in_generate:
+            gen_kwargs["return_dict_in_generate"] = True
+        if output_scores:
+            gen_kwargs["output_scores"] = True
 
         return GenerationConfig(**gen_kwargs)
 
@@ -156,13 +175,13 @@ class Seq2SeqSummarizer:
         self,
         dialogue: str,
         decoding_strategy: str = "beam_search",
-        max_new_tokens: int = 384,
+        max_new_tokens: int = 512,
         min_new_tokens: int = 60,
         num_beams: int = 4,
         length_penalty: float = 1.0,
         top_p: float = 0.9,
         temperature: float = 0.7,
-        no_repeat_ngram_size: int = 3,
+        no_repeat_ngram_size: int = 4,
     ) -> GenerationResult:
         import torch
 
@@ -201,6 +220,84 @@ class Seq2SeqSummarizer:
             input_stats=stats,
             summary_word_count=len(summary.split()),
         )
+
+    def summarize_with_nli_rerank(
+        self,
+        dialogue: str,
+        nli_scorer: Any,
+        max_new_tokens: int = 512,
+        min_new_tokens: int = 60,
+        num_beams: int = 6,
+        num_candidates: int = 4,
+        length_penalty: float = 1.0,
+        no_repeat_ngram_size: int = 4,
+        nli_weight: float = 0.65,
+    ):
+        """Closed-loop NLI-Guided Beam Reranking: generate top-K beams and select most faithful."""
+        import torch
+
+        t0 = time.perf_counter()
+        cleaned = clean_text(dialogue)
+        stats = compute_input_stats(cleaned, tokenizer=self.tokenizer, max_length=MAX_INPUT_LENGTH)
+
+        enc = self.tokenizer(
+            cleaned,
+            max_length=MAX_INPUT_LENGTH,
+            truncation=True,
+            return_tensors="pt",
+        ).to(self.device)
+
+        k = max(2, min(int(num_candidates), max(2, int(num_beams))))
+        gen_cfg = self._build_generation_config(
+            decoding_strategy="beam_nli_rerank",
+            max_new_tokens=max_new_tokens,
+            min_new_tokens=min_new_tokens,
+            num_beams=max(k, int(num_beams)),
+            length_penalty=length_penalty,
+            top_p=0.9,
+            temperature=0.7,
+            no_repeat_ngram_size=no_repeat_ngram_size,
+            num_return_sequences=k,
+            return_dict_in_generate=True,
+            output_scores=True,
+        )
+
+        with torch.inference_mode():
+            out = self.model.generate(**enc, generation_config=gen_cfg)
+
+        candidates = [
+            clean_text(d)
+            for d in self.tokenizer.batch_decode(out.sequences, skip_special_tokens=True)
+        ]
+        seq_scores = (
+            out.sequences_scores.float().cpu().tolist()
+            if getattr(out, "sequences_scores", None) is not None
+            else [0.0] * len(candidates)
+        )
+        gen_elapsed = round(time.perf_counter() - t0, 3)
+
+        reports = [nli_scorer.score_summary(cleaned, cand) for cand in candidates]
+        s_min, s_max = min(seq_scores), max(seq_scores)
+        best_idx = 0
+        best_score = -1e9
+        for j, rep in enumerate(reports):
+            norm_lp = (seq_scores[j] - s_min) / (s_max - s_min + 1e-8) if s_max > s_min else 1.0
+            nli_obj = rep.faithfulness_score - 0.50 * rep.contradiction_rate
+            combined = (1.0 - nli_weight) * norm_lp + nli_weight * nli_obj
+            if combined > best_score:
+                best_score = combined
+                best_idx = j
+
+        best_summary = candidates[best_idx]
+        gen_res = GenerationResult(
+            summary=best_summary,
+            model_name=self.model_name,
+            decoding_strategy="beam_nli_rerank",
+            latency_s=gen_elapsed,
+            input_stats=stats,
+            summary_word_count=len(best_summary.split()),
+        )
+        return gen_res, reports[best_idx]
 
 
 def load_summarizer(model_name_or_path: str, device: Optional[str] = None):

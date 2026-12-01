@@ -334,14 +334,15 @@ st.sidebar.markdown("---")
 st.sidebar.subheader("Decoding Settings")
 decoding_choice = st.sidebar.radio(
     "Decoding Strategy",
-    options=["beam_search", "greedy", "top_p"],
+    options=["beam_search", "beam_nli_rerank", "greedy", "top_p"],
     format_func=lambda x: {
         "beam_search": "Beam Search",
+        "beam_nli_rerank": "NLI-Guided Beam Reranking (Closed-Loop)",
         "greedy": "Greedy Decoding",
         "top_p": "Top-p Sampling",
     }[x],
 )
-max_new_tokens = st.sidebar.slider("Max Summary Tokens", 128, 512, 360, step=16)
+max_new_tokens = st.sidebar.slider("Max Summary Tokens", 128, 600, 512, step=16)
 min_new_tokens = st.sidebar.slider("Min Summary Tokens", 32, 160, 60, step=8)
 
 num_beams = 4
@@ -349,14 +350,15 @@ length_penalty = 1.0
 top_p = 0.9
 temperature = 0.7
 
-if decoding_choice == "beam_search":
-    num_beams = st.sidebar.slider("Beam Width", 2, 8, 4)
+if decoding_choice in {"beam_search", "beam_nli_rerank"}:
+    default_beams = 6 if decoding_choice == "beam_nli_rerank" else 4
+    num_beams = st.sidebar.slider("Beam Width", 2, 8, default_beams)
     length_penalty = st.sidebar.slider("Length Penalty", 0.6, 1.4, 1.0, step=0.05)
 elif decoding_choice == "top_p":
     top_p = st.sidebar.slider("Top-p (Nucleus)", 0.5, 0.98, 0.9, step=0.02)
     temperature = st.sidebar.slider("Temperature", 0.2, 1.3, 0.7, step=0.05)
 
-no_repeat_ngram = st.sidebar.slider("No-Repeat N-gram Size", 0, 5, 3)
+no_repeat_ngram = st.sidebar.slider("No-Repeat N-gram Size", 0, 5, 4)
 
 st.sidebar.markdown("---")
 compute_bs_flag = st.sidebar.checkbox(
@@ -426,21 +428,36 @@ with tab_live:
             summarizer = get_cached_summarizer(selected_summ_id)
             nli_scorer = get_cached_nli_scorer(selected_nli_id)
 
-            with st.spinner("Generating clinical SOAP summary..."):
-                gen_res = summarizer.summarize(
-                    dialogue=dialogue_input,
-                    decoding_strategy=decoding_choice,
-                    max_new_tokens=max_new_tokens,
-                    min_new_tokens=min_new_tokens,
-                    num_beams=num_beams,
-                    length_penalty=length_penalty,
-                    top_p=top_p,
-                    temperature=temperature,
-                    no_repeat_ngram_size=no_repeat_ngram,
-                )
+            if decoding_choice == "beam_nli_rerank" and hasattr(
+                summarizer, "summarize_with_nli_rerank"
+            ):
+                with st.spinner("Generating top-4 beams & reranking with Turn-Level SummaC NLI..."):
+                    gen_res, fact_report = summarizer.summarize_with_nli_rerank(
+                        dialogue=dialogue_input,
+                        nli_scorer=nli_scorer,
+                        max_new_tokens=max_new_tokens,
+                        min_new_tokens=min_new_tokens,
+                        num_beams=max(6, num_beams),
+                        num_candidates=4,
+                        length_penalty=length_penalty,
+                        no_repeat_ngram_size=no_repeat_ngram,
+                    )
+            else:
+                with st.spinner("Generating clinical SOAP summary..."):
+                    gen_res = summarizer.summarize(
+                        dialogue=dialogue_input,
+                        decoding_strategy=decoding_choice,
+                        max_new_tokens=max_new_tokens,
+                        min_new_tokens=min_new_tokens,
+                        num_beams=num_beams,
+                        length_penalty=length_penalty,
+                        top_p=top_p,
+                        temperature=temperature,
+                        no_repeat_ngram_size=no_repeat_ngram,
+                    )
 
-            with st.spinner("Scoring sentence-level NLI factuality across overlapping source windows..."):
-                fact_report = nli_scorer.score_summary(dialogue_input, gen_res.summary)
+                with st.spinner("Scoring sentence-level NLI factuality across evidence windows..."):
+                    fact_report = nli_scorer.score_summary(dialogue_input, gen_res.summary)
 
             rouge_res = None
             bert_res = None
