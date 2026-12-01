@@ -10,6 +10,9 @@ An end-to-end NLP deep learning system that fine-tunes lightweight sequence-to-s
 deep-learning-summariser/
 ├── Deep_Learning_Summariser.ipynb   # Automated overnight Colab L4 training & benchmark notebook
 ├── build_colab_notebook.py          # Reproducible generator for the Colab notebook
+├── pyproject.toml                   # Project metadata & dependencies managed by uv
+├── uv.lock                          # Reproducible dependency lockfile
+├── .python-version                  # Pinned Python version for uv
 ├── app.py                           # Interactive Streamlit web app (@st.cache_resource)
 ├── api.py                           # FastAPI REST backend (/summarize, /score-factuality, /benchmarks)
 ├── src/
@@ -37,23 +40,22 @@ deep-learning-summariser/
 
 ## Quick Start
 
-### 1. Environment Setup
+### 1. Environment Setup (with [uv](https://docs.astral.sh/uv/))
+Install `uv` if you don't already have it (`curl -LsSf https://astral.sh/uv/install.sh | sh`), then sync the managed environment and locked dependencies:
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+uv sync
 ```
 
 ### 2. Sync Trained Model & Results from Google Colab (via Drive)
 After running `Deep_Learning_Summariser.ipynb` on Google Colab, pull the winning model checkpoint, benchmark CSVs, test predictions, and plots into `artifacts_from_colab/`:
 ```bash
-python scripts/sync_from_drive.py
-python scripts/populate_report.py
+uv run python scripts/sync_from_drive.py
+uv run python scripts/populate_report.py
 ```
 
 ### 3. Launch the Interactive Streamlit Web App
 ```bash
-streamlit run app.py
+uv run streamlit run app.py
 ```
 Features:
 - **Live SOAP Summarizer & Factuality Dashboard:** Side-by-side Doctor–Patient transcript vs. color-coded SOAP note (**Green** = supported, **Amber** = unverified, **Red** = potential hallucination), with sentence-level evidence inspection and live ROUGE/BERTScore.
@@ -62,11 +64,11 @@ Features:
 
 ### 4. Launch the FastAPI REST Service (Optional)
 ```bash
-uvicorn api:app --host 0.0.0.0 --port 8000 --reload
+uv run uvicorn api:app --host 0.0.0.0 --port 8000 --reload
 ```
 Interactive Swagger docs are served at `http://localhost:8000/docs`.
 
 ### 5. Run Tests
 ```bash
-pytest -v
+uv run pytest -v
 ```

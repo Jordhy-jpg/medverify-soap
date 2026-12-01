@@ -2,8 +2,8 @@
 
 Requires the `gdrive` CLI to be on PATH and authenticated.
 Usage:
-    python scripts/sync_from_drive.py                  # sync all metrics, plots, predictions & best_model
-    python scripts/sync_from_drive.py --skip-weights   # sync only CSVs/JSONs/plots (fast)
+    uv run python scripts/sync_from_drive.py                  # sync all metrics, plots, predictions & best_model
+    uv run python scripts/sync_from_drive.py --skip-weights   # sync only CSVs/JSONs/plots (fast)
 """
 
 from __future__ import annotations

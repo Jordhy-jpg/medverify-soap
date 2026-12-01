@@ -319,7 +319,7 @@ if has_finetuned_checkpoint():
 else:
     st.sidebar.info(
         "Colab checkpoint not synced yet. Using HF / baseline models. "
-        "Run `python scripts/sync_from_drive.py` once Colab completes."
+        "Run `uv run python scripts/sync_from_drive.py` once Colab completes."
     )
 
 summarizer_map = get_available_summarizer_models()
@@ -550,7 +550,7 @@ with tab_bench:
         st.info(
             "No Colab benchmark CSV found yet in `artifacts_from_colab/`. "
             "Once your overnight Colab run finishes, run:\n\n"
-            "```bash\npython scripts/sync_from_drive.py\npython scripts/populate_report.py\n```\n"
+            "```bash\nuv run python scripts/sync_from_drive.py\nuv run python scripts/populate_report.py\n```\n"
             "and refresh this page to inspect all benchmark tables, interactive plots, and test predictions."
         )
     else:
