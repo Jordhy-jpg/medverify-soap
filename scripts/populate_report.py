@@ -2,7 +2,7 @@
 in docs/final_report.md from synced Colab artifacts in artifacts_from_colab/.
 
 Usage:
-    python scripts/populate_report.py
+    uv run python scripts/populate_report.py
 """
 
 from __future__ import annotations
@@ -123,7 +123,7 @@ def main() -> int:
     preds_json = ARTIFACTS_DIR / "test_predictions_best.json"
 
     if not exp_csv.exists():
-        print(f"Missing {exp_csv}. Run `python scripts/sync_from_drive.py` after Colab finishes.")
+        print(f"Missing {exp_csv}. Run `uv run python scripts/sync_from_drive.py` after Colab finishes.")
         return 1
 
     report_text = REPORT_PATH.read_text(encoding="utf-8")

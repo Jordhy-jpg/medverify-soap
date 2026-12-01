@@ -1,0 +1,33 @@
+[project]
+name = "medverify-soap"
+version = "1.0.0"
+description = "Domain-Specific Clinical SOAP Note Summarization with Sliding-Window NLI Factuality Verification"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "accelerate>=0.33.0",
+    "bert-score>=0.3.13",
+    "datasets>=2.20.0",
+    "fastapi>=0.115.0",
+    "httpx>=0.27.0",
+    "matplotlib>=3.8.0",
+    "nltk>=3.8.1",
+    "pandas>=2.1.0",
+    "plotly>=5.22.0",
+    "pydantic>=2.7.0",
+    "rouge-score>=0.1.2",
+    "scikit-learn>=1.4.0",
+    "seaborn>=0.13.0",
+    "streamlit>=1.38.0",
+    "torch>=2.2.0",
+    "transformers>=4.44.0",
+    "uvicorn>=0.30.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.uv]
+package = false

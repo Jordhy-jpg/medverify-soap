@@ -98,7 +98,7 @@ def get_benchmarks() -> Dict[str, Any]:
     if not EXPERIMENTS_CSV_PATH.exists():
         return {
             "synced": False,
-            "message": "Colab benchmarks not synced yet. Run scripts/sync_from_drive.py once Colab finishes.",
+            "message": "Colab benchmarks not synced yet. Run `uv run python scripts/sync_from_drive.py` once Colab finishes.",
             "experiments": [],
         }
     df = pd.read_csv(EXPERIMENTS_CSV_PATH)
