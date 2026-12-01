@@ -55,11 +55,17 @@ def download_recursive(folder_id: str, dest: Path, skip_weights: bool = False) -
         item_id = item["id"]
 
         if mime == "application/vnd.google-apps.folder":
+            if name == "best_model_v1_bart_base":
+                print(f"Skipping backup folder '{name}/'")
+                continue
             if skip_weights and name == "best_model":
                 print(f"Skipping folder '{name}/' (--skip-weights)")
                 continue
             count += download_recursive(item_id, dest / name, skip_weights=skip_weights)
         else:
+            if name.endswith(".tar.gz"):
+                print(f"Skipping archive '{name}'")
+                continue
             out_path = dest / name
             print(f"Downloading {out_path.relative_to(PROJECT_ROOT)} ...")
             run_gdrive(["readonly", "download", item_id, "--out", str(out_path)])

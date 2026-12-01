@@ -50,32 +50,46 @@ class MedicalSOAPPipeline:
         dialogue: str,
         reference_soap: Optional[str] = None,
         decoding_strategy: str = "beam_search",
-        max_new_tokens: int = 384,
+        max_new_tokens: int = 512,
         min_new_tokens: int = 60,
         num_beams: int = 4,
         length_penalty: float = 1.0,
         top_p: float = 0.9,
         temperature: float = 0.7,
-        no_repeat_ngram_size: int = 3,
+        no_repeat_ngram_size: int = 4,
         include_bertscore: bool = False,
         bertscore_model: str = DEFAULT_BERTSCORE_MODEL,
     ) -> PipelineOutput:
-        gen_result = self.summarizer.summarize(
-            dialogue=dialogue,
-            decoding_strategy=decoding_strategy,
-            max_new_tokens=max_new_tokens,
-            min_new_tokens=min_new_tokens,
-            num_beams=num_beams,
-            length_penalty=length_penalty,
-            top_p=top_p,
-            temperature=temperature,
-            no_repeat_ngram_size=no_repeat_ngram_size,
-        )
+        if decoding_strategy == "beam_nli_rerank" and hasattr(
+            self.summarizer, "summarize_with_nli_rerank"
+        ):
+            gen_result, factuality_report = self.summarizer.summarize_with_nli_rerank(
+                dialogue=dialogue,
+                nli_scorer=self.nli_scorer,
+                max_new_tokens=max_new_tokens,
+                min_new_tokens=min_new_tokens,
+                num_beams=max(6, num_beams),
+                num_candidates=4,
+                length_penalty=length_penalty,
+                no_repeat_ngram_size=no_repeat_ngram_size,
+            )
+        else:
+            gen_result = self.summarizer.summarize(
+                dialogue=dialogue,
+                decoding_strategy=decoding_strategy,
+                max_new_tokens=max_new_tokens,
+                min_new_tokens=min_new_tokens,
+                num_beams=num_beams,
+                length_penalty=length_penalty,
+                top_p=top_p,
+                temperature=temperature,
+                no_repeat_ngram_size=no_repeat_ngram_size,
+            )
 
-        factuality_report = self.nli_scorer.score_summary(
-            source_dialogue=dialogue,
-            summary=gen_result.summary,
-        )
+            factuality_report = self.nli_scorer.score_summary(
+                source_dialogue=dialogue,
+                summary=gen_result.summary,
+            )
 
         rouge_scores = None
         bert_scores = None

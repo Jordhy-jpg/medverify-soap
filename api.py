@@ -56,14 +56,16 @@ class SummarizeRequest(BaseModel):
         description="Model identifier or local checkpoint path. Defaults to fine-tuned checkpoint if synced, else BioBART-base.",
     )
     nli_model_name: str = Field(DEFAULT_NLI_MODEL, description="HuggingFace NLI model identifier")
-    decoding_strategy: str = Field("beam_search", pattern="^(beam_search|beam_faithful|greedy|top_p)$")
-    max_new_tokens: int = Field(360, ge=64, le=512)
+    decoding_strategy: str = Field(
+        "beam_search", pattern="^(beam_search|beam_faithful|beam_nli_rerank|greedy|top_p)$"
+    )
+    max_new_tokens: int = Field(512, ge=64, le=600)
     min_new_tokens: int = Field(60, ge=16, le=256)
     num_beams: int = Field(4, ge=1, le=8)
     length_penalty: float = Field(1.0, ge=0.5, le=2.0)
     top_p: float = Field(0.9, ge=0.1, le=1.0)
     temperature: float = Field(0.7, ge=0.1, le=2.0)
-    no_repeat_ngram_size: int = Field(3, ge=0, le=6)
+    no_repeat_ngram_size: int = Field(4, ge=0, le=6)
     include_bertscore: bool = Field(False, description="Compute BERTScore when reference_soap is provided")
 
 
@@ -114,19 +116,33 @@ def summarize(req: SummarizeRequest) -> Dict[str, Any]:
     model_id = req.model_name or next(iter(available.values()))
     try:
         summarizer = _get_summarizer(model_id)
-        gen = summarizer.summarize(
-            dialogue=req.dialogue,
-            decoding_strategy=req.decoding_strategy,
-            max_new_tokens=req.max_new_tokens,
-            min_new_tokens=req.min_new_tokens,
-            num_beams=req.num_beams,
-            length_penalty=req.length_penalty,
-            top_p=req.top_p,
-            temperature=req.temperature,
-            no_repeat_ngram_size=req.no_repeat_ngram_size,
-        )
         nli = _get_nli_scorer(req.nli_model_name)
-        factuality = nli.score_summary(req.dialogue, gen.summary)
+        if req.decoding_strategy == "beam_nli_rerank" and hasattr(
+            summarizer, "summarize_with_nli_rerank"
+        ):
+            gen, factuality = summarizer.summarize_with_nli_rerank(
+                dialogue=req.dialogue,
+                nli_scorer=nli,
+                max_new_tokens=req.max_new_tokens,
+                min_new_tokens=req.min_new_tokens,
+                num_beams=max(6, req.num_beams),
+                num_candidates=4,
+                length_penalty=req.length_penalty,
+                no_repeat_ngram_size=req.no_repeat_ngram_size,
+            )
+        else:
+            gen = summarizer.summarize(
+                dialogue=req.dialogue,
+                decoding_strategy=req.decoding_strategy,
+                max_new_tokens=req.max_new_tokens,
+                min_new_tokens=req.min_new_tokens,
+                num_beams=req.num_beams,
+                length_penalty=req.length_penalty,
+                top_p=req.top_p,
+                temperature=req.temperature,
+                no_repeat_ngram_size=req.no_repeat_ngram_size,
+            )
+            factuality = nli.score_summary(req.dialogue, gen.summary)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
