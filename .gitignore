@@ -1,0 +1,18 @@
+# Python environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Large model weights synced from Google Drive (keep CSVs/JSONs/plots if desired, ignore 533MB safetensors)
+artifacts_from_colab/best_model/
+*.safetensors
+*.bin
+*.pt
+*.tar.gz
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/

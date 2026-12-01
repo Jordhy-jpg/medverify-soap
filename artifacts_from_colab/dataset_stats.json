@@ -1,0 +1,23 @@
+{
+  "train": {
+    "count": 9250,
+    "dialogue_words_mean": 414.9,
+    "dialogue_words_p95": 494.0,
+    "soap_words_mean": 246.4,
+    "soap_words_p95": 312.0
+  },
+  "validation": {
+    "count": 500,
+    "dialogue_words_mean": 415.1,
+    "dialogue_words_p95": 492.0,
+    "soap_words_mean": 246.2,
+    "soap_words_p95": 312.0
+  },
+  "test": {
+    "count": 250,
+    "dialogue_words_mean": 418.1,
+    "dialogue_words_p95": 496.5,
+    "soap_words_mean": 246.3,
+    "soap_words_p95": 315.6
+  }
+}
