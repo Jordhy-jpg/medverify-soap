@@ -7,6 +7,8 @@ __pycache__/
 
 # Large model weights synced from Google Drive (keep CSVs/JSONs/plots if desired, ignore 533MB safetensors)
 artifacts_from_colab/best_model/
+artifacts_from_colab/best_model_v1_bart_base/
+artifacts_from_colab/test_predictions_best_v1_backup.json
 *.safetensors
 *.bin
 *.pt
