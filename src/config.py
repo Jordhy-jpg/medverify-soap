@@ -80,11 +80,41 @@ def has_finetuned_checkpoint() -> bool:
     return BEST_MODEL_DIR.exists() and (BEST_MODEL_DIR / "config.json").exists()
 
 
+def get_champion_display_name() -> str:
+    """Return a clear display label for the local fine-tuned checkpoint."""
+    import json
+
+    label = "Fine-Tuned Champion"
+    meta_model = ""
+    if BEST_META_PATH.exists():
+        try:
+            meta = json.loads(BEST_META_PATH.read_text(encoding="utf-8"))
+            raw_label = str(meta.get("label", "")).strip()
+            meta_model = str(meta.get("model_name", "")).lower()
+            if raw_label:
+                short = raw_label.split("(")[0].strip()
+                label = f"{short} (Fine-Tuned Champion)"
+        except Exception:
+            pass
+
+    # Cross-check checkpoint architecture (large=1024 vs base=768) in case git metadata is newer than local weights
+    cfg_path = BEST_MODEL_DIR / "config.json"
+    if cfg_path.exists() and meta_model:
+        try:
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            d_model = int(cfg.get("d_model", 0))
+            if "large" in meta_model and d_model == 768:
+                label = "BART-base v1 (Local weights outdated — re-run sync_from_drive.py)"
+        except Exception:
+            pass
+    return label
+
+
 def get_available_summarizer_models() -> Dict[str, str]:
     """Return mapping of human-friendly display label -> model identifier or local path."""
     models: Dict[str, str] = {}
     if has_finetuned_checkpoint():
-        models["Fine-Tuned Champion (Colab Checkpoint)"] = str(BEST_MODEL_DIR)
+        models[get_champion_display_name()] = str(BEST_MODEL_DIR)
     models["BioBART-base (Zero-Shot / Biomedical Pretrained)"] = "GanjinZero/biobart-base"
     models["BART-base (Zero-Shot Baseline)"] = "facebook/bart-base"
     models["BART-large-CNN (Zero-Shot News Baseline)"] = "facebook/bart-large-cnn"
