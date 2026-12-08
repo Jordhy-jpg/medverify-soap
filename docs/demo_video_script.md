@@ -3,7 +3,7 @@
 **Deliverable Weight:** 20%  
 **Constraint:** Strictly under 5:00 minutes, clear audio, live application demo + performance insights.  
 **Pre-Recording Checklist:**
-- [ ] Sync Colab results: `uv run python scripts/sync_from_drive.py`
+- [ ] Download `best_model/` from [Google Drive](https://drive.google.com/drive/folders/1Zg4i-N917264E7sDTJffAn91rBGSo0nE) into `artifacts_from_colab/best_model/`
 - [ ] Start Streamlit app: `uv run streamlit run app.py` (confirm sidebar shows green *"Colab Fine-Tuned Weights Loaded"* badge)
 - [ ] Pre-run Case 1 once before recording so `@st.cache_resource` has warm model weights in memory (fast live clicks!)
 - [ ] Set browser zoom to 100%, hide bookmarks bar, and test microphone audio levels.

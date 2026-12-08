@@ -104,7 +104,7 @@ def get_champion_display_name() -> str:
             cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
             d_model = int(cfg.get("d_model", 0))
             if "large" in meta_model and d_model == 768:
-                label = "BART-base v1 (Local weights outdated — re-run sync_from_drive.py)"
+                label = "BART-base v1 (Local weights outdated — re-download best_model/ from Google Drive)"
         except Exception:
             pass
     return label

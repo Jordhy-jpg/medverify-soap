@@ -123,7 +123,11 @@ def main() -> int:
     preds_json = ARTIFACTS_DIR / "test_predictions_best.json"
 
     if not exp_csv.exists():
-        print(f"Missing {exp_csv}. Run `uv run python scripts/sync_from_drive.py` after Colab finishes.")
+        print(
+            f"Missing {exp_csv}. Download the Colab artifacts from "
+            "https://drive.google.com/drive/folders/1Zg4i-N917264E7sDTJffAn91rBGSo0nE "
+            "into artifacts_from_colab/."
+        )
         return 1
 
     report_text = REPORT_PATH.read_text(encoding="utf-8")

@@ -318,8 +318,9 @@ if has_finetuned_checkpoint():
     st.sidebar.success(f"Colab Fine-Tuned Weights Loaded{meta_txt}")
 else:
     st.sidebar.info(
-        "Colab checkpoint not synced yet. Using HF / baseline models. "
-        "Run `uv run python scripts/sync_from_drive.py` once Colab completes."
+        "Colab checkpoint not found locally. Using HF / baseline models. "
+        "Download `best_model/` from [Google Drive](https://drive.google.com/drive/folders/1Zg4i-N917264E7sDTJffAn91rBGSo0nE) "
+        "into `artifacts_from_colab/best_model/`."
     )
 
 summarizer_map = get_available_summarizer_models()
@@ -565,10 +566,10 @@ with tab_bench:
 
     if not EXPERIMENTS_CSV_PATH.exists():
         st.info(
-            "No Colab benchmark CSV found yet in `artifacts_from_colab/`. "
-            "Once your overnight Colab run finishes, run:\n\n"
-            "```bash\nuv run python scripts/sync_from_drive.py\nuv run python scripts/populate_report.py\n```\n"
-            "and refresh this page to inspect all benchmark tables, interactive plots, and test predictions."
+            "No Colab benchmark CSV found in `artifacts_from_colab/`. "
+            "Download the Colab artifacts from [Google Drive](https://drive.google.com/drive/folders/1Zg4i-N917264E7sDTJffAn91rBGSo0nE) "
+            "into `artifacts_from_colab/` and refresh this page to inspect all benchmark tables, "
+            "interactive plots, and test predictions."
         )
     else:
         exp_df = pd.read_csv(EXPERIMENTS_CSV_PATH)

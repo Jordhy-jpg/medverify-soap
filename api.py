@@ -100,7 +100,7 @@ def get_benchmarks() -> Dict[str, Any]:
     if not EXPERIMENTS_CSV_PATH.exists():
         return {
             "synced": False,
-            "message": "Colab benchmarks not synced yet. Run `uv run python scripts/sync_from_drive.py` once Colab finishes.",
+            "message": "Colab benchmarks not found locally. Download the artifacts from Google Drive (https://drive.google.com/drive/folders/1Zg4i-N917264E7sDTJffAn91rBGSo0nE) into `artifacts_from_colab/`.",
             "experiments": [],
         }
     df = pd.read_csv(EXPERIMENTS_CSV_PATH)

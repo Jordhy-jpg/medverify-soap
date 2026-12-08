@@ -23,7 +23,6 @@ deep-learning-summariser/
 │   ├── metrics.py                   # ROUGE-1/2/L, BERTScore P/R/F1, composite score
 │   └── pipeline.py                  # Unified MedicalSOAPPipeline
 ├── scripts/
-│   ├── sync_from_drive.py           # Pulls Colab weights, CSVs, predictions & plots from Google Drive
 │   ├── populate_report.py           # Auto-populates benchmark tables in docs/final_report.md
 │   └── generate_diagrams.py         # Generates high-DPI architecture & NLI diagrams
 ├── data/
@@ -46,12 +45,26 @@ Install `uv` if you don't already have it (`curl -LsSf https://astral.sh/uv/inst
 uv sync
 ```
 
-### 2. Sync Trained Model & Results from Google Colab (via Drive)
-After running `Deep_Learning_Summariser.ipynb` on Google Colab, pull the winning model checkpoint, benchmark CSVs, test predictions, and plots into `artifacts_from_colab/`:
-```bash
-uv run python scripts/sync_from_drive.py
-uv run python scripts/populate_report.py
-```
+### 2. Download the Fine-Tuned Champion Model from Google Drive
+The benchmark CSVs, JSON metadata, test predictions, and plots are already included in `artifacts_from_colab/`. To run with the fine-tuned **BioBART-large** champion weights (~1.51 GB, gitignored):
+
+1. Open the shared Google Drive folder: [DeepLearningSummariser on Google Drive](https://drive.google.com/drive/folders/1Zg4i-N917264E7sDTJffAn91rBGSo0nE)
+2. Right-click the **`best_model`** folder and select **Download** (Google Drive will zip it automatically).
+3. Unzip the download and move the `best_model/` folder into `artifacts_from_colab/` so the directory contains:
+   ```text
+   artifacts_from_colab/best_model/
+   ├── config.json
+   ├── generation_config.json
+   ├── model.safetensors
+   ├── tokenizer.json
+   └── tokenizer_config.json
+   ```
+4. *(Optional)* If you re-run `Deep_Learning_Summariser.ipynb` on Colab and download updated benchmark CSVs/JSONs into `artifacts_from_colab/`, refresh the tables in `docs/final_report.md` with:
+   ```bash
+   uv run python scripts/populate_report.py
+   ```
+
+> **Note:** If you skip this step, the app still runs using zero-shot HuggingFace models (`BioBART-base`, `BART-base`, `BART-large-CNN`) and the TF-IDF baseline.
 
 ### 3. Launch the Interactive Streamlit Web App
 ```bash
