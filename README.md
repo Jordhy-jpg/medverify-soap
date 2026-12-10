@@ -4,6 +4,15 @@ An end-to-end NLP deep learning system that fine-tunes lightweight sequence-to-s
 
 ---
 
+## Documentation
+
+- **Training & Benchmark Notebook (Google Colab):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1tN_54dx9l7pb89YWE81dgIIcnsYJDWFT) — [Deep Learning Summariser](https://colab.research.google.com/drive/1tN_54dx9l7pb89YWE81dgIIcnsYJDWFT)
+- **Project Proposal:** [docs/proposal.md](docs/proposal.md)
+- **Final Report:** [docs/final_report.md](docs/final_report.md)
+- **Demo Video Script:** [docs/demo_video_script.md](docs/demo_video_script.md)
+
+---
+
 ## Project Structure
 
 ```text
@@ -59,7 +68,7 @@ The benchmark CSVs, JSON metadata, test predictions, and plots are already inclu
    ├── tokenizer.json
    └── tokenizer_config.json
    ```
-4. *(Optional)* If you re-run `Deep_Learning_Summariser.ipynb` on Colab and download updated benchmark CSVs/JSONs into `artifacts_from_colab/`, refresh the tables in `docs/final_report.md` with:
+4. *(Optional)* If you re-run [`Deep_Learning_Summariser.ipynb`](https://colab.research.google.com/drive/1tN_54dx9l7pb89YWE81dgIIcnsYJDWFT) on Colab and download updated benchmark CSVs/JSONs into `artifacts_from_colab/`, refresh the tables in `docs/final_report.md` with:
    ```bash
    uv run python scripts/populate_report.py
    ```
