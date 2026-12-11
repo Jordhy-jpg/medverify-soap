@@ -14,6 +14,8 @@ from pydantic import BaseModel, Field
 from src.config import (
     DEFAULT_NLI_MODEL,
     EXPERIMENTS_CSV_PATH,
+    GEN_MAX_NEW_TOKENS,
+    GEN_MIN_NEW_TOKENS,
     SAMPLE_DIALOGUES_PATH,
     get_available_nli_models,
     get_available_summarizer_models,
@@ -59,8 +61,8 @@ class SummarizeRequest(BaseModel):
     decoding_strategy: str = Field(
         "beam_search", pattern="^(beam_search|beam_faithful|beam_nli_rerank|greedy|top_p)$"
     )
-    max_new_tokens: int = Field(512, ge=64, le=600)
-    min_new_tokens: int = Field(60, ge=16, le=256)
+    max_new_tokens: int = Field(GEN_MAX_NEW_TOKENS, ge=64, le=600)
+    min_new_tokens: int = Field(GEN_MIN_NEW_TOKENS, ge=16, le=256)
     num_beams: int = Field(4, ge=1, le=8)
     length_penalty: float = Field(1.0, ge=0.5, le=2.0)
     top_p: float = Field(0.9, ge=0.1, le=1.0)

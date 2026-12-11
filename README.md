@@ -1,6 +1,6 @@
 # MedVerify SOAP — Clinical Dialogue Summarization & NLI Factuality Scoring
 
-An end-to-end NLP deep learning system that fine-tunes lightweight sequence-to-sequence Transformers (**BART-base** / **BioBART-base**) to convert doctor–patient consultations into structured **clinical SOAP notes** (*Subjective, Objective, Assessment, Plan*), paired with a **SummaC-style Natural Language Inference (NLI) Factuality Scorer** (`FacebookAI/roberta-large-mnli`) to flag potential hallucinations at the sentence level.
+An end-to-end NLP deep learning system that fine-tunes sequence-to-sequence Transformers (champion **BioBART-large**, alongside **BioBART-base**, **BART-base**, and **BART-large** baselines) to convert doctor–patient consultations into structured **clinical SOAP notes** (*Subjective, Objective, Assessment, Plan*), paired with a **SummaC-style Natural Language Inference (NLI) Factuality Scorer** (`FacebookAI/roberta-large-mnli`) to flag potential hallucinations at the sentence level.
 
 ---
 

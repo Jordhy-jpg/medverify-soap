@@ -8,7 +8,7 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 
-from .config import MAX_INPUT_LENGTH
+from .config import GEN_MAX_NEW_TOKENS, GEN_MIN_NEW_TOKENS, MAX_INPUT_LENGTH
 from .preprocessing import clean_text, compute_input_stats, _sent_tokenize
 
 
@@ -175,8 +175,8 @@ class Seq2SeqSummarizer:
         self,
         dialogue: str,
         decoding_strategy: str = "beam_search",
-        max_new_tokens: int = 512,
-        min_new_tokens: int = 60,
+        max_new_tokens: int = GEN_MAX_NEW_TOKENS,
+        min_new_tokens: int = GEN_MIN_NEW_TOKENS,
         num_beams: int = 4,
         length_penalty: float = 1.0,
         top_p: float = 0.9,
@@ -225,8 +225,8 @@ class Seq2SeqSummarizer:
         self,
         dialogue: str,
         nli_scorer: Any,
-        max_new_tokens: int = 512,
-        min_new_tokens: int = 60,
+        max_new_tokens: int = GEN_MAX_NEW_TOKENS,
+        min_new_tokens: int = GEN_MIN_NEW_TOKENS,
         num_beams: int = 6,
         num_candidates: int = 4,
         length_penalty: float = 1.0,

@@ -20,6 +20,8 @@ FIGURES_DIR = DOCS_DIR / "figures"
 DATASET_NAME = "omi-health/medical-dialogue-to-soap-summary"
 MAX_INPUT_LENGTH = 1024
 MAX_TARGET_LENGTH = 576
+GEN_MAX_NEW_TOKENS = 544
+GEN_MIN_NEW_TOKENS = 80
 
 DEFAULT_NLI_MODEL = "FacebookAI/roberta-large-mnli"
 FAST_NLI_MODEL = "cross-encoder/nli-deberta-v3-small"

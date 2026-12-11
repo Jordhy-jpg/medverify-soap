@@ -19,6 +19,8 @@ from src.config import (
     COLAB_PLOTS_DIR,
     DECODING_CSV_PATH,
     EXPERIMENTS_CSV_PATH,
+    GEN_MAX_NEW_TOKENS,
+    GEN_MIN_NEW_TOKENS,
     SAMPLE_DIALOGUES_PATH,
     TARGETS,
     TEST_PREDS_PATH,
@@ -343,8 +345,8 @@ decoding_choice = st.sidebar.radio(
         "top_p": "Top-p Sampling",
     }[x],
 )
-max_new_tokens = st.sidebar.slider("Max Summary Tokens", 128, 600, 512, step=16)
-min_new_tokens = st.sidebar.slider("Min Summary Tokens", 32, 160, 60, step=8)
+max_new_tokens = st.sidebar.slider("Max Summary Tokens", 128, 600, GEN_MAX_NEW_TOKENS, step=16)
+min_new_tokens = st.sidebar.slider("Min Summary Tokens", 32, 160, GEN_MIN_NEW_TOKENS, step=8)
 
 num_beams = 4
 length_penalty = 1.0

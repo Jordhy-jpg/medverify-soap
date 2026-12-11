@@ -5,7 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Dict, Optional
 
-from .config import DEFAULT_BERTSCORE_MODEL, DEFAULT_NLI_MODEL
+from .config import (
+    DEFAULT_BERTSCORE_MODEL,
+    DEFAULT_NLI_MODEL,
+    GEN_MAX_NEW_TOKENS,
+    GEN_MIN_NEW_TOKENS,
+)
 from .factuality import FactualityReport, NLIFactualityScorer
 from .metrics import compute_bertscore, compute_rouge
 from .preprocessing import parse_dialogue_turns, parse_soap_sections
@@ -50,8 +55,8 @@ class MedicalSOAPPipeline:
         dialogue: str,
         reference_soap: Optional[str] = None,
         decoding_strategy: str = "beam_search",
-        max_new_tokens: int = 512,
-        min_new_tokens: int = 60,
+        max_new_tokens: int = GEN_MAX_NEW_TOKENS,
+        min_new_tokens: int = GEN_MIN_NEW_TOKENS,
         num_beams: int = 4,
         length_penalty: float = 1.0,
         top_p: float = 0.9,
